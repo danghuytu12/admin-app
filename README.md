@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Admin Kho — Quản lý sản phẩm & hàng tồn
 
-## Getting Started
+Trang admin quản lý sản phẩm và hàng tồn kho.
+Next.js 16 (App Router) · TypeScript · Tailwind CSS · shadcn/ui · MongoDB Atlas (Mongoose).
 
-First, run the development server:
+## Tính năng
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Tổng quan** (`/`): tổng số sản phẩm, giá trị tồn kho, danh sách sản phẩm sắp hết hàng.
+- **Sản phẩm** (`/products`): thêm / sửa (trang riêng) / xóa, tìm kiếm theo tên hoặc SKU, lọc theo trạng thái. Upload nhiều ảnh từ máy (lưu base64, tự nén). Mỗi sản phẩm có nhiều **biến thể** (size · màu · số lượng).
+- **Hàng tồn** (`/inventory`): chỉnh số lượng từng biến thể rồi lưu, badge cảnh báo khi tổng tồn ≤ ngưỡng (`LOW_STOCK_THRESHOLD`, mặc định 5).
+
+Tồn kho của sản phẩm = tổng số lượng các biến thể (tính tự động, không lưu riêng).
+
+## Cấu hình
+
+Tạo file `.env.local` (xem mẫu `.env.local.example`):
+
+```
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/admin-inventory?retryWrites=true&w=majority
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> Lưu ý: trong Atlas, vào **Network Access** và cho phép IP của bạn (hoặc `0.0.0.0/0` khi dev) để kết nối được.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Chạy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # build production
+```
 
-## Learn More
+## Cấu trúc
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/
+    page.tsx                  # Tổng quan
+    products/page.tsx         # Trang sản phẩm
+    inventory/page.tsx        # Trang hàng tồn
+    api/products/             # REST API: list, create, get, update, delete, patch stock
+  components/
+    nav.tsx                   # Thanh điều hướng
+    products-table.tsx        # Bảng sản phẩm + tìm/lọc/xóa
+    product-form-dialog.tsx   # Dialog thêm/sửa
+    inventory-table.tsx       # Bảng tồn kho + chỉnh nhanh
+    ui/                       # shadcn/ui
+  lib/
+    mongodb.ts                # Kết nối MongoDB (cache)
+    models/Product.ts         # Mongoose model
+    products.ts               # Truy vấn dùng trong Server Components
+    validateProduct.ts        # Validate payload
+    serialize.ts              # Serialize document -> DTO
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| GET | `/api/products` | Danh sách sản phẩm |
+| POST | `/api/products` | Tạo sản phẩm |
+| GET | `/api/products/:id` | Chi tiết |
+| PUT | `/api/products/:id` | Cập nhật |
+| DELETE | `/api/products/:id` | Xóa |
+| PATCH | `/api/products/:id/stock` | Cập nhật nhanh tồn kho |
